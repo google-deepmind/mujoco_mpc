@@ -1,54 +1,123 @@
 diff --git a/cube_3x3x3_modified.xml b/cube_3x3x3_modified.xml
 --- a/cube_3x3x3_modified.xml
 +++ b/cube_3x3x3_modified.xml
-@@ -1,23 +1,16 @@
+@@ -1,19 +1,9 @@
  <mujoco model="Cube 3x3x3">
 -  <compiler autolimits="true" texturedir="assets"/>
 +  <compiler autolimits="true" angle="radian" texturedir="assets"/>
- 
-   <option timestep="0.01" integrator="implicitfast"/>
- 
-   <size memory="600K"/>
- 
+
+-  <option timestep="0.002" integrator="discrete" cone="elliptic"/>
+-
 -  <visual>
 -    <global azimuth="180" elevation="-20"/>
 -    <headlight ambient="0.3 0.3 0.3" diffuse="0.6 0.6 0.6" specular="0 0 0"/>
 -  </visual>
 -
 -  <statistic meansize="0.0087" extent="0.1"/>
--
++  <option timestep="0.01" integrator="implicitfast"/>
+
    <default>
-     <geom mass="0.00253704"/>
-     <motor ctrlrange="-0.05 0.05"/>
-     <default class="cubelet">
--      <joint type="ball" armature="0.0001" damping="0.0005" frictionloss="0.001"/>
--      <geom type="mesh" condim="1" mesh="cubelet" euler="0 0 90"/>
-+      <joint type="ball" armature="0.0001" damping="0.0005" frictionloss="0.00005"/>
-+      <geom type="mesh" condim="1" mesh="cubelet" quat="1 0 0 1"/>
+-    <default class="cube_motor">
+-      <motor ctrlrange="-0.45 0.45"/>
+-    </default>
+     <default class="cube_material">
+       <texture type="cube" rgb1="0 0 0" gridsize="3 4" colorspace="sRGB"/>
+       <material specular="0.30" shininess="0.45"/>
+@@ -24,18 +14,18 @@
      </default>
-     <default class="core">
-       <geom type="sphere" contype="0" conaffinity="0" group="4" size="0.01"/>
-@@ -93,7 +86,8 @@
- 
+     <default class="center_joint">
+       <joint type="hinge" armature="0.00079" damping="0.0165" frictionloss="0.0101"
+-             solreffriction="0.0040 1.00" solimpfriction="0.990 0.997 0.0003 0.5 2"/>
++             solreffriction="0.0200 1.00" solimpfriction="0.990 0.997 0.0003 0.5 2"/>
+     </default>
+     <default class="corner_joint">
+       <joint type="ball" armature="6e-05" damping="0.0072"/>
+     </default>
+     <default class="outer_shell">
+       <geom type="mesh" group="3" contype="1" conaffinity="1"
+-            friction="0.462 0.0238 0.0012" solref="0.0050 1.20"
++            friction="0.462 0.0238 0.0012" solref="0.0200 1.20"
+             solimp="0.95 0.995 0.0005 0.5 2" rgba="0.28 0.62 0.88 0.42"/>
+       <default class="center_col">
+         <geom mesh="center_col_oct" pos="0 0 -0.0001085" condim="4"
+-              friction="0.386 0.0285 0.0014" solref="0.0048 1.22"
++              friction="0.386 0.0285 0.0014" solref="0.0200 1.22"
+               solimp="0.97 0.996 0.0004 0.5 2" mass="0.00195"/>
+       </default>
+       <default class="edge_col">
+@@ -46,12 +36,10 @@
+       </default>
+     </default>
+     <default class="seam_glide">
+-      <pair friction="0.1525 0.1525 0.001 0.0001 0.0001"
+-            solref="0.0056 1.04" solimp="0.955 0.995 0.00034 0.5 2"/>
++      <pair condim="1" solref="0.0200 1.00" solimp="0.955 0.995 0.00034 0.5 2"/>
+     </default>
+     <default class="seam_glide_ce">
+-      <pair friction="0.0885 0.0885 0.001 0.0001 0.0001"
+-            solref="0.0056 1.04" solimp="0.955 0.995 0.00034 0.5 2"/>
++      <pair condim="1" solref="0.0200 1.00" solimp="0.955 0.995 0.00034 0.5 2"/>
+     </default>
+     <default class="internal">
+       <geom group="4" contype="0" conaffinity="0" condim="1" mass="0" rgba="0 0 0 0"/>
+@@ -103,7 +91,7 @@
+       </default>
+       <default class="detent_vseat">
+         <geom type="sphere" size="0.0044124"/>
+-        <pair condim="1" solref="0.0182 0.72" solimp="0.9961 0.9968 0.00055 0.5 2"/>
++        <pair condim="1" solref="0.0214 0.58" solimp="0.9961 0.9968 0.00055 0.5 2"/>
+         <default class="corner_vseat0">
+           <geom pos="-0.01674 -0.00492 -0.00492"/>
+         </default>
+@@ -116,22 +104,21 @@
+       </default>
+     </default>
+     <default class="internal_drive_pin_pair">
+-      <pair condim="1" solref="0.0040 1.06" solimp="0.992 0.9985 0.00015 0.5 2"/>
++      <pair condim="1" solref="0.0200 1.00" solimp="0.992 0.9985 0.00015 0.5 2"/>
+     </default>
+     <default class="internal_drive_wing_pair">
+-      <pair condim="1" margin="1.9e-06" solref="0.0040 1.02"
++      <pair condim="1" margin="1.9e-06" solref="0.0200 1.00"
+             solimp="0.992 0.9985 0.00015 0.5 2"/>
+     </default>
+     <default class="center_skirt_pair">
+-      <pair condim="1" solref="0.0052 1.14" solimp="0.85 0.9965 0.00045 0.56 2"/>
++      <pair condim="1" solref="0.0200 1.00" solimp="0.85 0.9965 0.00045 0.56 2"/>
+     </default>
+     <default class="detent_cam_pair">
+-      <pair condim="1" solref="0.0222 0.75" solimp="0.9902 0.9911 0.0008 0.5 2"/>
++      <pair condim="1" solref="0.0222 0.95" solimp="0.94 0.975 0.0010 0.5 2"/>
+     </default>
+   </default>
+
+   <asset>
+-    <texture type="skybox" builtin="gradient" width="512" height="512"/>
+     <texture class="cube_material" gridlayout=".....F......" file="white.png"/>
+     <texture class="cube_material" gridlayout=".....F......" file="yellow.png"/>
+     <texture class="cube_material" gridlayout=".....F......" file="red.png"/>
+@@ -241,8 +228,8 @@
+   </asset>
+
    <worldbody>
-     <light pos="0 0 1"/>
+-    <light pos="0 0 1"/>
 -    <body name="core" childclass="cubelet">
 +    <body name="core" pos="0.325 0.0 0.075" childclass="cubelet">
 +      <freejoint/>
-       <geom class="core"/>
-       <body name="pX">
-         <joint name="pX" type="hinge" axis="1 0 0"/>
-@@ -202,12 +196,11 @@
-     </body>
-   </worldbody>
- 
+       <geom name="core_hub" class="core"/>
+       <geom name="cam_core_x" class="detent_cam_core" size="0.01202 0.0116669 0.0116669"/>
+       <geom name="cam_core_y" class="detent_cam_core" size="0.0116669 0.01202 0.0116669"/>
+@@ -1635,12 +1622,11 @@
+     <exclude body1="nY" body2="nZ"/>
+   </contact>
+
 -  <actuator>
--    <motor name="red" joint="pX"/>
--    <motor name="orange" joint="nX"/>
--    <motor name="blue" joint="pY"/>
--    <motor name="green" joint="nY"/>
--    <motor name="white" joint="pZ"/>
--    <motor name="yellow" joint="nZ"/>
+-    <motor name="red" class="cube_motor" joint="pX"/>
+-    <motor name="orange" class="cube_motor" joint="nX"/>
+-    <motor name="blue" class="cube_motor" joint="pY"/>
+-    <motor name="green" class="cube_motor" joint="nY"/>
+-    <motor name="white" class="cube_motor" joint="pZ"/>
+-    <motor name="yellow" class="cube_motor" joint="nZ"/>
 -  </actuator>
 +  <sensor>
 +    <framepos name="trace0" objtype="body" objname="core"/>

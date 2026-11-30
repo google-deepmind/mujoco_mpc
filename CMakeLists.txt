@@ -135,6 +135,8 @@ findorfetch(
   https://github.com/abseil/abseil-cpp.git
   GIT_TAG
   ${MUJOCO_DEP_VERSION_abseil}
+  PATCH_COMMAND
+  ${CMAKE_COMMAND} -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PatchAbseil.cmake"
   TARGETS
   absl::core_headers
   EXCLUDE_FROM_ALL

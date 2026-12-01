@@ -15,6 +15,26 @@
 # Copy the model files to the binary directory to make them available to the
 # built binary.
 
+# The rubik task patches depend on which model/cube/cube_3x3x3.xml the fetched
+# MuJoCo provides: the calibrated model (MuJoCo main) needs the current patches,
+# older MuJoCo revisions (such as the default MUJOCO_MPC_MUJOCO_GIT_TAG) need
+# the *_legacy.xml.patch files. The calibrated model is identified by its
+# convex-inertia meshes.
+# TODO(taylorhowell): Remove this check and the *_legacy.xml.patch files once
+# MUJOCO_MPC_MUJOCO_GIT_TAG is bumped to a MuJoCo revision that contains the
+# calibrated model/cube/cube_3x3x3.xml.
+file(
+  STRINGS ${mujoco_SOURCE_DIR}/model/cube/cube_3x3x3.xml
+  MJPC_RUBIK_CALIBRATED_CUBE
+  REGEX "inertia=\"convex\""
+  LIMIT_COUNT 1
+)
+if(MJPC_RUBIK_CALIBRATED_CUBE)
+  set(MJPC_RUBIK_PATCH_SUFFIX "")
+else()
+  set(MJPC_RUBIK_PATCH_SUFFIX "_legacy")
+endif()
+
 add_custom_target(
   copy_model_resources ALL
   ## dm_control models
@@ -131,19 +151,14 @@ add_custom_target(
   COMMAND ${CMAKE_COMMAND} -E copy_directory
           ${mujoco_SOURCE_DIR}/model/cube/assets
           ${CMAKE_CURRENT_BINARY_DIR}/rubik/assets
-  # TODO(taylorhowell): Switch back to cube_3x3x3.xml.patch and
-  # transition_model.xml.patch, and delete the *_legacy.xml.patch files, once
-  # MUJOCO_MPC_MUJOCO_GIT_TAG is bumped to a MuJoCo revision that contains the
-  # calibrated model/cube/cube_3x3x3.xml. The non-legacy patches only apply to
-  # the calibrated model, which the currently pinned MuJoCo does not have.
   # modified cube model for task
   COMMAND patch -o ${CMAKE_CURRENT_BINARY_DIR}/rubik/cube_3x3x3_modified.xml
           ${CMAKE_CURRENT_BINARY_DIR}/rubik/cube_3x3x3.xml
-          <${CMAKE_CURRENT_SOURCE_DIR}/rubik/cube_3x3x3_legacy.xml.patch
+          <${CMAKE_CURRENT_SOURCE_DIR}/rubik/cube_3x3x3${MJPC_RUBIK_PATCH_SUFFIX}.xml.patch
   # modified cube model to transition model for scramble mode
   COMMAND patch -o ${CMAKE_CURRENT_BINARY_DIR}/rubik/transition_model.xml
           ${CMAKE_CURRENT_BINARY_DIR}/rubik/cube_3x3x3.xml
-          <${CMAKE_CURRENT_SOURCE_DIR}/rubik/transition_model_legacy.xml.patch
+          <${CMAKE_CURRENT_SOURCE_DIR}/rubik/transition_model${MJPC_RUBIK_PATCH_SUFFIX}.xml.patch
   # copy hand model from Menagerie
   COMMAND ${CMAKE_COMMAND} -E copy
           ${menagerie_SOURCE_DIR}/shadow_hand/right_hand.xml

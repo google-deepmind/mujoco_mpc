@@ -14,6 +14,12 @@
 
 cmake_minimum_required(VERSION 3.16)
 
+# CMake >= 4.0 rejects projects declaring cmake_minimum_required < 3.5, which
+# some fetched dependencies (e.g. qhull) still do. Let them configure anyway.
+if(NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+endif()
+
 # INTERPROCEDURAL_OPTIMIZATION is enforced when enabled.
 set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
 # Default to GLVND if available.
@@ -139,6 +145,27 @@ findorfetch(
   absl::core_headers
   EXCLUDE_FROM_ALL
 )
+
+# The pinned Abseil passes "-Xarch_x86_64 -maes -Xarch_x86_64 -msse4.1" on all
+# Apple platforms. CMake de-duplicates the repeated "-Xarch_x86_64", leaving
+# "-msse4.1" unscoped, which newer Apple clang rejects when targeting arm64.
+# Strip the x86-only flags on Apple Silicon.
+if(APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+  foreach(_absl_alias IN ITEMS absl::random_internal_randen_hwaes
+                               absl::random_internal_randen_hwaes_impl)
+    if(TARGET ${_absl_alias})
+      get_target_property(_absl_target ${_absl_alias} ALIASED_TARGET)
+      if(NOT _absl_target)
+        set(_absl_target ${_absl_alias})
+      endif()
+      get_target_property(_opts ${_absl_target} COMPILE_OPTIONS)
+      if(_opts)
+        list(REMOVE_ITEM _opts "-Xarch_x86_64" "-maes" "-msse4.1")
+        set_property(TARGET ${_absl_target} PROPERTY COMPILE_OPTIONS "${_opts}")
+      endif()
+    endif()
+  endforeach()
+endif()
 
 set(GLFW_BUILD_EXAMPLES OFF)
 set(GLFW_BUILD_TESTS OFF)

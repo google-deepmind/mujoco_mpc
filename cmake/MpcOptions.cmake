@@ -100,6 +100,10 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR (CMAKE_CXX_COMPILER_ID MATCHES "Clang
     set(EXTRA_COMPILE_OPTIONS ${EXTRA_COMPILE_OPTIONS} -Wimplicit-fallthrough=5
                               -Wno-maybe-uninitialized
     )
+  else()
+    # The pinned Abseil uses __is_trivially_relocatable, which newer Clang
+    # deprecates; don't let that break the build under -Werror.
+    set(EXTRA_COMPILE_OPTIONS ${EXTRA_COMPILE_OPTIONS} -Wno-deprecated-builtins)
   endif()
 endif()
 
